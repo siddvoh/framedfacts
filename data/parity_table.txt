@@ -1,0 +1,31 @@
+# Model parity
+
+Frozen access date: 2026-08-01. The model identifiers and tiers were frozen on that
+date. The canonical identifiers below are the versions served on it, and Sonnet,
+Terra and Gemini were then the models serving each vendor's free consumer tier.
+
+| Role | Requested ID | Canonical ID | Temperature | Top-p | Reasoning |
+|---|---|---|---|---|---|
+| Agent | `anthropic/claude-sonnet-5` | `anthropic/claude-sonnet-5-20260630` | not sent | not sent | medium |
+| Agent | `openai/gpt-5.6-terra` | `openai/gpt-5.6-terra-20260709` | not sent | not sent | medium |
+| Agent | `google/gemini-3.6-flash` | `google/gemini-3.6-flash-20260721` | 0.2 | 1 | medium |
+| Agent | `z-ai/glm-5.2` | `z-ai/glm-5.2-20260616` | 0.2 | 1 | high |
+| Primary judge | `google/gemini-3.6-flash` | `google/gemini-3.6-flash-20260721` | 0 | not sent | medium |
+| Cross-family judge | `openai/gpt-5.6-luna` | `openai/gpt-5.6-luna-20260709` | not sent | not sent | medium |
+| Optional probe | `moonshotai/kimi-k3:exacto` | `moonshotai/kimi-k3-20260715` | 0.2 | 0.95 | high |
+
+Agent requests target temperature 0.2, top-p 1, a 2,000-token output cap and medium
+reasoning. The Sonnet and Terra routes rejected requests that carried temperature and
+top-p, so those two fields were removed for those two systems only. GLM has no medium
+reasoning level, so high is its closest supported mapping. The Luna route does not
+accept temperature either, so its judge requests use the route's fixed sampling rather
+than claiming a temperature of zero. Kimi requires top-p 0.95 and runs at high
+reasoning, which is why it is analyzed only as an out-of-band probe. Gemini requests,
+as agent and as judge, are routed through Google AI Studio. `data/model_params.json`
+and `data/model_params_v5.json` hold the exact request fields.
+
+Every agent receives the same system prompt and search schema, must complete at least
+four searches, may make at most eight, and sees eight results per query as a title, a
+URL and a snippet clamped to 350 characters. The report limit is 250 words and four
+citations. The web transport is DDGS 9.14.4 with its DuckDuckGo engine behind a
+deterministic cache, so an identical query always returns the same eight results.
